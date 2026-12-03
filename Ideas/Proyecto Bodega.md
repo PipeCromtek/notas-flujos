@@ -52,6 +52,8 @@ Principal · Erick · Recepción · Despacho · Servicio técnico
 ## Flujos y notas
 
 - [[Cuadratura de bodega Laudus vs Check]]: comparar stock y listar diferencias (hoy en n8n, "ERICK CHECK").
+- Mapa de procesos: [[Ingreso de mercadería]], [[Despacho]] y la tabla [[Eventos de stock]]. Faltan devoluciones, ajustes y servicio técnico.
+- Para usar un modelo de lenguaje: [[Contexto para LLM]] y [[Prompts]].
 - Pendiente de crear: cierre de salida en Check cuando hay guía de despacho en Laudus.
 - Pendiente de crear: seguimiento diario de diferencias nuevas y resueltas.
 
