@@ -3,7 +3,6 @@ filters:
     - file.hasTag("flujo")
     - not:
         - file.inFolder("Plantillas")
-
 properties:
   note.estado:
     displayName: Estado
@@ -13,12 +12,11 @@ properties:
     displayName: Horario
   note.script:
     displayName: Script
-
 views:
   - type: kanban
     name: Tablero
     groupBy:
-      property: note.estado
+      property: estado
       direction: ASC
     groupOrder:
       - idea
@@ -28,17 +26,16 @@ views:
     order:
       - file.name
       - sistemas
-
   - type: table
     name: Todos
-    sort:
-      - property: estado
-        direction: ASC
-      - property: file.name
-        direction: ASC
     order:
       - file.name
       - estado
       - sistemas
       - horario
       - script
+    sort:
+      - property: estado
+        direction: ASC
+      - property: file.name
+        direction: ASC

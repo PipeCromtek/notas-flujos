@@ -1,14 +1,13 @@
 ---
 tags:
   - flujo
-estado: idea
+estado: en construcción
 sistemas:
   - Laudus
   - Check
-  - Google Sheets
-  - Monday
+  - Excel
 horario:
-script:
+script: flujos/cuadratura_bodega.py
 workflow:
 variable_apply:
 ---
@@ -23,7 +22,7 @@ Saber qué productos tienen distinto stock en **Laudus** (ERP) y en **Check** (s
 
 - **Laudus** solo conoce el *padnumber* (código del producto) y tres cantidades: **físico** (presente), **estimado** (entrada futura) y **reservado** (salida futura). Solo el físico se compara con Check.
 - **Check** sabe dónde está cada caja: *padnumber* + **ubicación** + **unidad de almacenamiento** (pallet o caja).
-  - Bodegas: principal, Erick, recepción, despacho y servicio técnico.
+  - Bodegas: principal, Erick, recepción, despacho y servicio técnico. (Al 30-11-2026 el reporte de stock muestra *Principal*, *NV a Medias* y *Oficina*.)
   - Ubicaciones: `P…` son posiciones de pallet (P61, P62…); `E…` son estantería, más chicas (E001A, E001AB…). Despacho usa un prefijo propio (`TKCM…`).
   - Un mismo producto puede estar en varias ubicaciones y unidades a la vez (sobre el pallet, dentro de una caja, a piso). No hay un criterio rígido de cuándo va "a piso" (normalmente cuando saldrá de inmediato).
 - Por eso el stock de Check hay que **sumar por código** antes de compararlo con Laudus.
@@ -91,12 +90,23 @@ Manual (hoy se ejecuta a mano en n8n). A definir: diario, antes de que Erick rev
 > - Check estuvo pausado un tiempo y es posible que cambien los nombres de elementos de bodega; el flujo no debe depender de ellos.
 > - Estimado y reservado de Laudus no se comparan.
 
+## Versión en Python (`flujos/cuadratura_bodega.py`)
+
+Libro Excel con **una hoja por fecha** (`Lunes 30-11-2026`) que solo trae lo que no cuadra, con DIFERENCIA = **Check − Laudus** (positivo: sobra en Check; negativo: sobra en Laudus). Además lleva la hoja **Comparación** contra la fecha anterior, con los estados *Nuevo*, *Cambió*, *Sigue igual* y *Resuelto*. Solo escribe el Excel; no toca ni Laudus ni Check.
+
+- `python cuadratura_bodega.py agregar LIBRO.xlsx --check CHECK.xlsx` agrega la hoja de hoy. El stock de Laudus sale de la API (`GET /production/products/stock`, campos `sku` y `stock`). Con `--laudus X.xlsx` se usa un Excel en su lugar.
+- `python cuadratura_bodega.py reconstruir ANTIGUO.xlsx NUEVO.xlsx` convierte el libro antiguo (hojas `Jueves 26-11`) al formato nuevo.
+- El 30-11-2026 la API coincidió con el reporte manual de Laudus en 188 de 192 códigos. Las 4 diferencias se explican por movimientos del mismo día y por un código con tilde que se perdió en el Excel antiguo.
+
 ## Pendientes
 
-- [ ] Decidir si se migra a Python (`flujos/…`) con ensayo por defecto y `--apply`
-- [ ] Automatizar la descarga de los dos stocks (hoy se pegan a mano)
-- [ ] Corregir el filtro de diferencias y conservar el signo
-- [ ] Tratar los códigos como texto para no perder precisión
-- [ ] Comparar contra el día anterior dentro del flujo (hoja de nuevos / resueltos)
+- [x] Decidir si se migra a Python (`flujos/…`): sí, Python + GitHub Actions
+- [ ] Automatizar la descarga de los dos stocks: Laudus listo por API; **Check: API oficial pedida al proveedor** (por ahora su Excel)
+  - Check WMS no publica documentación de API. La app web (`checkweb-prd-checkwms.azurewebsites.net`) obtiene el stock de `POST /reportes/StockDashboardDatos` (`sin_paginar=true`, `incluye_despacho=true`, `incluye_recepcion=true`; campos `codigo` y `stFisico`). El 30-11-2026 coincidió 192/192 con el Excel. Funciona con la sesión del navegador; si Check no responde, es el plan B.
+  - Su API interna (`checkapi-prd-checkwms…/api/v1`) se identifica solo con identificadores fijos que vienen en la página, sin token. Se le avisó a Check; **no usarla**.
+- [x] Corregir el filtro de diferencias y conservar el signo
+- [x] Tratar los códigos como texto para no perder precisión (los antiguos ya dañados, como `4134550000000`, no se pueden recuperar)
+- [x] Comparar contra el día anterior dentro del flujo (hoja Comparación)
+- [ ] Workflow de GitHub Actions y dónde se guarda el libro (Drive o Sheets) una vez resuelto Check
 - [ ] Analizar cuándo un producto está "a piso" y cuándo en caja, para explicar diferencias
 - [ ] Definir horario y dónde se avisa a Erick

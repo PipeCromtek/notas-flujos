@@ -38,11 +38,11 @@ Corre apenas se generan los pagos, al terminar de subir todo a Laudus y recopila
 
 Asunto del tipo *"Monday -> Laudus: 3 cargados, 1 sin pagar y 1 con ajuste de redondeo"*, con tres tablas:
 
-| Tabla | Qué muestra |
-| ----- | ----------- |
-| Se cargaron en Laudus | Elemento (con link a Monday), receta, tipo, fecha, banco, monto y total |
-| No se pudieron pagar | Elementos que siguen en pendientes y el motivo, para corregir |
-| Pagados con diferencia | Los cuadrados con *Ajuste Redondeo*, para revisarlos |
+| Tabla                  | Qué muestra                                                             |
+| ---------------------- | ----------------------------------------------------------------------- |
+| Se cargaron en Laudus  | Elemento (con link a Monday), receta, tipo, fecha, banco, monto y total |
+| No se pudieron pagar   | Elementos que siguen en pendientes y el motivo, para corregir           |
+| Pagados con diferencia | Los cuadrados con *Ajuste Redondeo*, para revisarlos                    |
 
 Si no hubo nada que reportar, no se envía correo.
 

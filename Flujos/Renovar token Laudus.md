@@ -4,7 +4,6 @@ tags:
 estado: activo
 sistemas:
   - Laudus
-  - n8n
 horario: Cada hora, al minuto 15
 script: flujos/laudus_token.py
 workflow: .github/workflows/renovar-token.yml
@@ -29,10 +28,12 @@ Las corridas que no renuevan solo leen fechas.
 
 ## Lee / escribe
 
-| Sistema | Lee                        | Escribe                                |
-| ------- | -------------------------- | -------------------------------------- |
-| Laudus  | Login (solo al renovar)    |                                        |
-| n8n     | Data Table "Laudus Token"  | Token nuevo en la Data Table           |
+| Sistema    | Lee                                  | Escribe                                  |
+| ---------- | ------------------------------------ | ---------------------------------------- |
+| Laudus     | Login (solo al renovar)              |                                          |
+| Cloudflare | Worker `laudus`, `GET /token`        | Token nuevo con `PUT /token` (KV)        |
+
+Desde el 03-12-2026 el token vive en el Worker de Cloudflare (`https://laudus.laudus-worker.workers.dev`, carpeta `cloudflare/` del repo). Desde el 16-12-2026 n8n ya no se usa: el token se publica y se lee solo en Cloudflare. Clave de los flujos: secreto de GitHub `LAUDUS_WORKER_KEY` y credencial de Windows `laudus-cloudflare/flujos-key`.
 
 > [!danger] No hacer login desde otros flujos
-> Cualquier otro login rompe el token de [[DTE Maestro]], [[TC BCCh]], el MCP `laudus-local` y los flujos que siguen en n8n.
+> Cualquier otro login rompe el token de [[DTE Maestro]], [[TC BCCh]], Pagos, el MCP remoto `laudus` (Cloudflare) y el MCP `laudus-local`.
